@@ -1,10 +1,12 @@
 package com.isptec.exame_mineracao.controller;
 
 import com.isptec.exame_mineracao.service.PipelineService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.GetMapping;
 
 @Controller
-@Requi
+@RequiredArgsConstructor
 public class UploadController {
 
     private final PipelineService pipelineService;
