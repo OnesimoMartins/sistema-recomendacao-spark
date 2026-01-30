@@ -1,6 +1,12 @@
 package com.isptec.exame_mineracao.service;
 
 import lombok.RequiredArgsConstructor;
+import org.apache.spark.ml.classification.RandomForestClassificationModel;
+import org.apache.spark.ml.classification.RandomForestClassifier;
+import org.apache.spark.ml.evaluation.MulticlassClassificationEvaluator;
+import org.apache.spark.ml.feature.VectorAssembler;
+import org.apache.spark.sql.Dataset;
+import org.apache.spark.sql.Row;
 import org.springframework.stereotype.Service;
 
 import java.util.Arrays;
@@ -9,27 +15,37 @@ import java.util.Arrays;
 @RequiredArgsConstructor
 public class ModelService {
 
-    public void trainAndEvaluate(Table data) {
+    public void trainAndEvaluate(Dataset<Row> df) {
 
-        // supondo que a última coluna seja a variável alvo
-        int targetIndex = data.columnCount() - 1;
+        VectorAssembler assembler = new VectorAssembler()
+                .setInputCols(new String[]{"idade", "salario_norm"})
+                .setOutputCol("features");
 
-        double[][] x = data.dropColumns(targetIndex).as().doubleMatrix();
-        int[] y = data.intColumn(targetIndex).asIntArray();
+        Dataset<Row> data = assembler.transform(df)
+                .select("features", "classe");
 
-        int split = (int) (x.length * 0.7);
+        Dataset<Row>[] split = data.randomSplit(new double[]{0.7, 0.3});
+        Dataset<Row> train = split[0];
+        Dataset<Row> test = split[1];
 
-        double[][] xTrain = Arrays.copyOfRange(x, 0, split);
-        int[] yTrain = Arrays.copyOfRange(y, 0, split);
+        RandomForestClassifier rf = new RandomForestClassifier()
+                .setLabelCol("classe")
+                .setFeaturesCol("features");
 
-        double[][] xTest = Arrays.copyOfRange(x, split, x.length);
-        int[] yTest = Arrays.copyOfRange(y, split, y.length);
+        RandomForestClassificationModel model = rf.fit(train);
 
-        RandomForest model = RandomForest.fit(xTrain, yTrain);
+        Dataset<Row> predictions = model.transform(test);
 
-        int[] pred = model.predict(xTest);
+        MulticlassClassificationEvaluator evaluator =
+                new MulticlassClassificationEvaluator()
+                        .setLabelCol("classe")
+                        .setPredictionCol("prediction")
+                        .setMetricName("accuracy");
 
-        double accuracy = Accuracy.of(yTest, pred);
+        double accuracy = evaluator.evaluate(predictions);
+
         System.out.println("Acurácia: " + accuracy);
+
+        predictions.select("classe", "prediction").show();
     }
 }

@@ -1,22 +1,44 @@
 package com.isptec.exame_mineracao.service;
 
 import lombok.RequiredArgsConstructor;
+import lombok.SneakyThrows;
+import org.apache.spark.sql.Dataset;
+import org.apache.spark.sql.Row;
+import org.apache.spark.sql.SparkSession;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Arrays;
 
 @Service
 @RequiredArgsConstructor
 public class PreprocessingService {
 
-    public Table loadAndClean(MultipartFile file) throws Exception {
-        Table table = Table.read().csv(file.getInputStream());
+    private final SparkSession spark;
 
-        table = table.dropRowsWithMissingValues();
+    @SneakyThrows
+    public Dataset<Row> loadAndClean(MultipartFile file){
 
-        if (table.columnNames().contains("salario")) {
-            table.doubleColumn("salario").normalize();
-        }
+        Path temp = Files.createTempFile("upload-", ".csv");
+        Files.write(temp, file.getBytes());
 
-        return table;
+        Dataset<Row> df = spark.read()
+                .option("header", true)
+                .option("inferSchema", true)
+                .csv(temp.toString());
+
+        // remove missing
+        df = df.na().drop();
+
+        // normalização simples
+//        if (Arrays.asList(df.columns()).contains("salario")) {
+//            df = df.withColumn(
+//                    "salario_norm"
+//            ).col("salario").divide(100);
+//        }
+
+        return df;
     }
 }
