@@ -11,10 +11,10 @@ public class EdaService {
 
     public void run(Dataset<Row> df) {
 
-        System.out.println("Resumo estatístico:");
-        df.describe().show();
-
-        System.out.println("Distribuição da variável alvo:");
-        df.groupBy("classe").count().show();
+//        System.out.println("Resumo estatístico:");
+//        df.describe().show();
+//
+//        System.out.println("Distribuição da variável alvo:");
+//        df.groupBy("classe").count().show();
     }
 }

@@ -19,18 +19,19 @@ public class PreprocessingService {
     private final SparkSession spark;
 
     @SneakyThrows
-    public Dataset<Row> loadAndClean(MultipartFile file){
+    public Dataset<Row> loadAndClean(Path path){
 
-        Path temp = Files.createTempFile("upload-", ".csv");
-        Files.write(temp, file.getBytes());
 
         Dataset<Row> df = spark.read()
                 .option("header", true)
                 .option("inferSchema", true)
-                .csv(temp.toString());
+                .csv(path.toString());
 
         // remove missing
         df = df.na().drop();
+
+        // removerdo linhas duplicadas
+        df = df.dropDuplicates();
 
         // normalização simples
 //        if (Arrays.asList(df.columns()).contains("salario")) {
@@ -39,6 +40,7 @@ public class PreprocessingService {
 //            ).col("salario").divide(100);
 //        }
 
+        df.show(20);
         return df;
     }
 }

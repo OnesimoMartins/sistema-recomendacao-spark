@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Resultados</title>
+</head>
+<body>
+
+<h2>Regras de Associação</h2>
+
+<table border="1">
+    <tr>
+        <th>Antecedente</th>
+        <th>Consequente</th>
+        <th>Confiança</th>
+        <th>Lift</th>
+    </tr>
+    <tr th:each="r : ${rules}">
+        <td th:text="${r.getList(0)}"></td>
+        <td th:text="${r.getList(1)}"></td>
+        <td th:text="${r.getDouble(2)}"></td>
+        <td th:text="${r.getDouble(3)}"></td>
+    </tr>
+</table>
+
+<hr/>
+
+<h2>Clusters de Clientes</h2>
+
+<table border="1">
+    <tr>
+        <th>CustomerID</th>
+        <th>Cluster</th>
+    </tr>
+    <tr th:each="c : ${clusters}">
+        <td th:text="${c.get(0)}"></td>
+<!--        <td th:text="${c.getAs("prediction")}"></td>-->
+    </tr>
+</table>
+
+</body>
+</html>
