@@ -1,17 +1,16 @@
-<h2>Recomendação por Produto</h2>
+<h2>Recomendação por Cliente</h2>
 
 <form method="post">
-    <input type="text" name="produto" placeholder="Nome do produto" required/>
+    <input type="number" name="customerId" placeholder="Customer ID" required/>
     <button type="submit">Recomendar</button>
 </form>
 
 <div th:if="${recomendacoes != null}">
-    <h3>Produto selecionado: <span th:text="${produto}"></span></h3>
+    <h3>Cliente: <span th:text="${customerId}"></span></h3>
 
     <ul>
         <li th:each="r : ${recomendacoes}">
-            <span th:text="${r.getList(1)}"></span>
-            (confiança: <span th:text="${r.getDouble(2)}"></span>)
+            <span th:text="${r.getString(0)}"></span>
         </li>
     </ul>
 </div>

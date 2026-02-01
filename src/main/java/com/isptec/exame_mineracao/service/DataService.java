@@ -1,6 +1,7 @@
 package com.isptec.exame_mineracao.service;
 
 import com.isptec.exame_mineracao.config.SystemCsv;
+import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.SneakyThrows;
 import org.apache.spark.sql.Dataset;
@@ -22,22 +23,25 @@ public class DataService {
 
     private final SparkSession spark;
 
+    @Getter
+    private Dataset<Row> dataset;
+
     @SneakyThrows
     public Dataset<Row> loadAndClean(Path path){
 
-        Dataset<Row> df = spark.read()
+        dataset = spark.read()
                 .option("header", true)
                 .option("inferSchema", true)
                 .csv(path.toString());
 
         // remove missing
-        df = df.na().drop();
+        dataset = dataset.na().drop();
 
         // removendo linhas duplicadas
-        df = df.dropDuplicates();
+        dataset = dataset.dropDuplicates();
 
         // formatação da coluna descrição
-        df = df.withColumn(
+        dataset = dataset.withColumn(
                 SystemCsv.Columns.DESCRIPTION,
                 trim(col(SystemCsv.Columns.DESCRIPTION))
         );
@@ -50,6 +54,6 @@ public class DataService {
 //        }
 
 //        df.show(20);
-        return df;
+        return dataset;
     }
 }

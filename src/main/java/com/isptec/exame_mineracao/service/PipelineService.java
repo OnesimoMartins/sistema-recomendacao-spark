@@ -15,7 +15,7 @@ import java.nio.file.Path;
 @RequiredArgsConstructor
 public class PipelineService {
 
-    private final PreprocessingService preprocessing;
+    private final DataService dataService;
     private final EdaService eda;
     private final ModelService modelService;
 
@@ -26,11 +26,10 @@ public class PipelineService {
 
         file.transferTo(tempFile.toFile());
 
-        var df = preprocessing.loadAndClean(tempFile);
+        var df = dataService.loadAndClean(tempFile);
 
 //        eda.run(df);
-
-        df.describe().show();
+//        df.describe().show();
 
         modelService.trainAndEvaluate(df);
 

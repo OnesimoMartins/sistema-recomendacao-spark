@@ -8,6 +8,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import java.util.Locale;
+
 
 @Controller
 @RequiredArgsConstructor
@@ -27,6 +29,8 @@ public class RecomendationController {
     @PostMapping("/produto")
     public String recomendarProdutoResultado(@RequestParam String produto,
                                              Model model) {
+        produto = produto.trim().toUpperCase();
+
         var recs = recomendationService.recommendByProduct(produto);
         model.addAttribute("produto", produto);
         model.addAttribute("recomendacoes", recs);

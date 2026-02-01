@@ -1,7 +1,7 @@
 package com.isptec.exame_mineracao.service;
 
+import com.isptec.exame_mineracao.config.SystemCsv;
 import lombok.RequiredArgsConstructor;
-import org.apache.spark.sql.Dataset;
 import org.apache.spark.sql.Row;
 import org.apache.spark.sql.functions;
 import org.springframework.stereotype.Service;
@@ -13,26 +13,23 @@ import static org.apache.spark.sql.functions.col;
 @RequiredArgsConstructor
 public class RecomendationService {
 
-    private final PreprocessingService preprocessing;
+    private final DataService dataService;
     private final ModelService modelService;
-
-    private Dataset<Row> customerClusters;
-    private Dataset<Row> data;
-    private Dataset<Row> associationRules;
 
     public List<Row> recommendByCustomer(Integer customerId) {
 
-        Row customer = customerClusters
-                .filter(col("CustomerID").equalTo(customerId))
+        Row customer = modelService.getCustomerClusters()
+                .filter(col(SystemCsv.Columns.CUSTOMER_ID)
+                        .equalTo(customerId))
                 .select("prediction")
                 .first();
 
         int cluster = customer.getInt(0);
 
-        return data
-                .join(customerClusters, "CustomerID")
+        return dataService.getDataset()
+                .join(modelService.getCustomerClusters(), col(SystemCsv.Columns.CUSTOMER_ID))
                 .filter(col("prediction").equalTo(cluster))
-                .groupBy("Description")
+                .groupBy(SystemCsv.Columns.DESCRIPTION)
                 .count()
                 .orderBy(col("count").desc())
                 .limit(5)
