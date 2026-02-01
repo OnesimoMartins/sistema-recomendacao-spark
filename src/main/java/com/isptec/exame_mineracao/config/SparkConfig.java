@@ -12,6 +12,10 @@ public class SparkConfig {
         return SparkSession.builder()
                 .appName("ML-Pipeline")
                 .master("local[*]")
+                .config("spark.driver.memory", "4g")    // Memória do processo principal
+                .config("spark.executor.memory", "8g")  // Memória para o processamento da laje
+                .config("spark.memory.offHeap.enabled", true)
+                .config("spark.memory.offHeap.size", "2g")
                 .getOrCreate();
     }
 }

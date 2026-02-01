@@ -23,17 +23,16 @@ public class PipelineService {
     public void run(MultipartFile file){
 
         Path tempFile = Files.createTempFile("dataset-", ".csv");
+
         file.transferTo(tempFile.toFile());
 
         var df = preprocessing.loadAndClean(tempFile);
-        eda.run(df);
+
+//        eda.run(df);
 
         df.describe().show();
-        //Quantidade de produtos vendidos por país, produto ou mês.
-//        df.groupBy("Country").agg(functions.sum("TotalPrice")).show();
-//        df.groupBy(functions.month(df.col("InvoiceDate"))).agg(functions.sum("TotalPrice")).show();
 
-                modelService.trainAndEvaluate(df);
+        modelService.trainAndEvaluate(df);
 
         Files.deleteIfExists(tempFile);
     }

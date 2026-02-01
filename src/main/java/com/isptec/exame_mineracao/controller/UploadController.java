@@ -24,8 +24,6 @@ public class UploadController {
     @PostMapping("/upload")
     public String upload(
             @RequestParam("file") MultipartFile file, Model model) {
-
-        System.out.println("filename="+file.getOriginalFilename());
         pipelineService.run(file);
         model.addAttribute("message", "Processamento concluído com sucesso!");
         return "upload";

@@ -1,5 +1,6 @@
 package com.isptec.exame_mineracao.service;
 
+import com.isptec.exame_mineracao.config.SystemCsv;
 import lombok.RequiredArgsConstructor;
 import lombok.SneakyThrows;
 import org.apache.spark.sql.Dataset;
@@ -12,15 +13,17 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
 
+import static org.apache.spark.sql.functions.col;
+import static org.apache.spark.sql.functions.trim;
+
 @Service
 @RequiredArgsConstructor
-public class PreprocessingService {
+public class DataService {
 
     private final SparkSession spark;
 
     @SneakyThrows
     public Dataset<Row> loadAndClean(Path path){
-
 
         Dataset<Row> df = spark.read()
                 .option("header", true)
@@ -30,8 +33,14 @@ public class PreprocessingService {
         // remove missing
         df = df.na().drop();
 
-        // removerdo linhas duplicadas
+        // removendo linhas duplicadas
         df = df.dropDuplicates();
+
+        // formatação da coluna descrição
+        df = df.withColumn(
+                SystemCsv.Columns.DESCRIPTION,
+                trim(col(SystemCsv.Columns.DESCRIPTION))
+        );
 
         // normalização simples
 //        if (Arrays.asList(df.columns()).contains("salario")) {
@@ -40,7 +49,7 @@ public class PreprocessingService {
 //            ).col("salario").divide(100);
 //        }
 
-        df.show(20);
+//        df.show(20);
         return df;
     }
 }
