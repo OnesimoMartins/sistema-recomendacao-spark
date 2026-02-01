@@ -16,6 +16,10 @@ public class SparkConfig {
                 .config("spark.executor.memory", "8g")  // Memória para o processamento da laje
                 .config("spark.memory.offHeap.enabled", true)
                 .config("spark.memory.offHeap.size", "2g")
+
+//                .config("spark.serializer", "org.apache.spark.serializer.KryoSerializer")
+//                .config("spark.kryo.registrationRequired", "false")
+
                 .getOrCreate();
     }
 }

@@ -26,10 +26,12 @@ public class RecomendationService {
 
         int cluster = customer.getInt(0);
 
-        return dataService.getDataset()
-                .join(modelService.getCustomerClusters(), col(SystemCsv.Columns.CUSTOMER_ID))
-                .filter(col("prediction").equalTo(cluster))
-                .groupBy(SystemCsv.Columns.DESCRIPTION)
+        var data = dataService.getDataset().alias("d");
+        var clusters = modelService.getCustomerClusters().alias("c");
+
+        return data.join(clusters, col("d.CustomerID").equalTo(col("c.CustomerID")))
+                .filter(col("c.prediction").equalTo(cluster))
+                .groupBy(col("d.Description"))
                 .count()
                 .orderBy(col("count").desc())
                 .limit(5)

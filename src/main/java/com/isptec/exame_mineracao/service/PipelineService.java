@@ -33,6 +33,6 @@ public class PipelineService {
 
         modelService.trainAndEvaluate(df);
 
-        Files.deleteIfExists(tempFile);
+//        Files.deleteIfExists(tempFile);
     }
 }

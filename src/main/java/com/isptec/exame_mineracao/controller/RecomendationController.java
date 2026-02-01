@@ -44,6 +44,8 @@ public class RecomendationController {
     @PostMapping("/cliente")
     public String recomendarClienteResultado(
             @RequestParam Integer customerId,Model model) {
+
+        System.out.println(" fa= "+customerId);
         var recs = recomendationService.recommendByCustomer(customerId);
         model.addAttribute("customerId", customerId);
         model.addAttribute("recomendacoes", recs);

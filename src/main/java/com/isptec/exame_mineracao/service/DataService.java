@@ -14,8 +14,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
 
-import static org.apache.spark.sql.functions.col;
-import static org.apache.spark.sql.functions.trim;
+import static org.apache.spark.sql.functions.*;
 
 @Service
 @RequiredArgsConstructor
@@ -46,12 +45,19 @@ public class DataService {
                 trim(col(SystemCsv.Columns.DESCRIPTION))
         );
 
-        // normalização simples
-//        if (Arrays.asList(df.columns()).contains("salario")) {
-//            df = df.withColumn(
-//                    "salario_norm"
-//            ).col("salario").divide(100);
-//        }
+        dataset = dataset
+                .withColumn(
+                        SystemCsv.Columns.INVOICE_DATE,
+                        to_timestamp(
+                                col(SystemCsv.Columns.INVOICE_DATE),
+                                "M/d/yyyy H:mm"
+                        )
+                )
+
+                .filter(col(SystemCsv.Columns.INVOICE_DATE).isNotNull())
+                .filter(col("Quantity").gt(0))
+                .filter(col("UnitPrice").gt(0))
+                .filter(col(SystemCsv.Columns.CUSTOMER_ID).isNotNull());
 
 //        df.show(20);
         return dataset;
