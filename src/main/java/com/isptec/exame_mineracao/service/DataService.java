@@ -59,7 +59,16 @@ public class DataService {
                 .filter(col("UnitPrice").gt(0))
                 .filter(col(SystemCsv.Columns.CUSTOMER_ID).isNotNull());
 
-//        df.show(20);
+
+        dataset.write()
+                .format("jdbc")
+                .option("url", "jdbc:postgresql://localhost:5432/exame-mineracao")
+                .option("dbtable", "dataset_clean")
+                .option("user", "postgres")
+                .option("password", "postgres")
+                .mode("overwrite")
+                .save();
+
         return dataset;
     }
 }

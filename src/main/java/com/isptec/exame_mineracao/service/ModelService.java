@@ -1,6 +1,5 @@
 package com.isptec.exame_mineracao.service;
 
-import com.isptec.exame_mineracao.config.SystemCsv;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.SneakyThrows;
@@ -9,16 +8,10 @@ import org.apache.spark.ml.clustering.KMeans;
 import org.apache.spark.ml.clustering.KMeansModel;
 import org.apache.spark.ml.feature.VectorAssembler;
 import org.apache.spark.ml.fpm.FPGrowth;
-import org.apache.spark.ml.fpm.FPGrowthModel;
 import org.apache.spark.sql.Dataset;
 import org.apache.spark.sql.Row;
+import org.apache.spark.sql.SparkSession;
 import org.springframework.stereotype.Service;
-
-import org.apache.spark.ml.linalg.Vectors;
-import org.apache.spark.mllib.linalg.Vector;
-import org.apache.spark.api.java.JavaRDD;
-
-import java.util.List;
 
 import static org.apache.spark.sql.functions.*;
 
@@ -27,18 +20,24 @@ import static org.apache.spark.sql.functions.*;
 @RequiredArgsConstructor
 public class ModelService {
 
-    private Dataset<Row> transactions;
-
     @Getter
     private Dataset<Row> rules;
 
     @Getter
     private Dataset<Row> customerClusters;
 
+    private final SparkSession spark;
+
     @SneakyThrows
     public void trainAndEvaluate(Dataset<Row> df) {
+        generateProductRules(df);
+        log.info("Model: Produtos treinado com sucesso");
+        generateCustomerClusters(df);
+    }
 
-        transactions = df
+    private void generateProductRules(Dataset<Row> df) {
+
+        var transactions = df
                 .groupBy("InvoiceNo")
                 .agg(collect_set("Description").alias("items"));
 
@@ -49,15 +48,27 @@ public class ModelService {
 
         var model = fpGrowth.fit(transactions);
 
-        model.write().overwrite().save("models/fpgrowth");
-
         rules = model.associationRules();
         rules.orderBy(col("lift").desc())
                 .limit(20).show(false);
 
-        log.info("Model: Produtos treinado com sucesso");
+        var rulesForBI = rules
+                .withColumn("antecedent_str", concat_ws(", ", col("antecedent")))
+                .withColumn("consequent_str", concat_ws(", ", col("consequent")))
+                .select("antecedent_str", "consequent_str", "confidence", "lift");
 
-        generateCustomerClusters(df);
+//        rules.write()
+//                .mode("overwrite")
+//                .parquet("models/association_rules");
+
+        rulesForBI.write()
+                .format("jdbc")
+                .option("url", "jdbc:postgresql://localhost:5432/exame-mineracao")
+                .option("dbtable", "association_rules")
+                .option("user", "postgres")
+                .option("password", "postgres")
+                .mode("overwrite")
+                .save();
     }
 
     private void generateCustomerClusters(Dataset<Row> data) {
@@ -94,19 +105,31 @@ public class ModelService {
                 .setInputCols(new String[]{"Recency", "Frequency", "Monetary"})
                 .setOutputCol("features");
 
-        Dataset<Row> features = assembler.transform(rfmDouble);
+        var features = assembler.transform(rfmDouble);
 
         // 5️⃣ Aplicar KMeans
-        KMeans kmeans = new KMeans()
+        var kmeans = new KMeans()
                 .setK(4)
                 .setSeed(1L)
                 .setFeaturesCol("features")
                 .setPredictionCol("prediction");
 
-        KMeansModel model = kmeans.fit(features);
+        var model = kmeans.fit(features);
 
         // 6️⃣ Salvar clusters no atributo
         customerClusters = model.transform(features);
         customerClusters.cache();
+
+        customerClusters
+                .select("CustomerID", "Recency", "Frequency", "Monetary", "prediction")
+                .write()
+                .format("jdbc")
+                .option("url", "jdbc:postgresql://localhost:5432/exame-mineracao")
+                .option("dbtable", "customer_clusters")
+                .option("user", "postgres")
+                .option("password", "postgres")
+                .mode("overwrite")
+                .save();
     }
+
 }

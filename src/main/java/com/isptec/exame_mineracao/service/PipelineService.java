@@ -29,7 +29,6 @@ public class PipelineService {
         var df = dataService.loadAndClean(tempFile);
 
 //        eda.run(df);
-//        df.describe().show();
 
         modelService.trainAndEvaluate(df);
 

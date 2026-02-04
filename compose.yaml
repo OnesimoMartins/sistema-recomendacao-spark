@@ -2,21 +2,15 @@ services:
   db:
     container_name: postgres
     image: postgres:17.4
-    restart: no
+    restart: always
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
       POSTGRES_DB: exame-mineracao
     ports:
       - '5432:5432'
-
-  #  backend:
-  #    build: ./backend
-  #    container_name: java_ml
-  #    depends_on:
-  #      - db
-  #    ports:
-  #      - "8080:8080"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
 
   metabase:
     image: metabase/metabase:latest
@@ -32,4 +26,10 @@ services:
       MB_DB_USER: postgres
       MB_DB_PASS: postgres
       MB_DB_HOST: db
+    volumes:
+      - metabase_data:/metabase-data
     restart: unless-stopped
+
+volumes:
+  postgres_data:
+  metabase_data:
