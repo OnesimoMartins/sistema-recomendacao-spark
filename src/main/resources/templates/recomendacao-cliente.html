@@ -1,16 +1,32 @@
-<h2>Recomendação por Cliente</h2>
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Recomendação por Cliente</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
 
-<form method="post">
-    <input type="number" name="customerId" placeholder="Customer ID" required/>
-    <button type="submit">Recomendar</button>
-</form>
+<div class="container">
 
-<div th:if="${recomendacoes != null}">
-    <h3>Cliente: <span th:text="${customerId}"></span></h3>
+    <h2>Recomendação por Cliente</h2>
 
-    <ul>
-        <li th:each="r : ${recomendacoes}">
-            <span th:text="${r.getString(0)}"></span>
-        </li>
-    </ul>
+    <form method="post">
+        <input type="number" name="customerId" placeholder="Customer ID" required />
+        <button type="submit">Recomendar</button>
+    </form>
+
+    <div th:if="${recomendacoes != null}">
+        <h3>Cliente: <span th:text="${customerId}"></span></h3>
+
+        <ul>
+            <li th:each="r : ${recomendacoes}">
+                <span th:text="${r.getString(0)}"></span>
+            </li>
+        </ul>
+    </div>
+
 </div>
+
+</body>
+</html>

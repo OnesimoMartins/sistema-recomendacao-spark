@@ -17,11 +17,11 @@ public class RecomendationController {
 
     private final RecomendationService recomendationService;
 
-    @GetMapping("/produto")
+    @GetMapping("/recomendacao-produto")
     public String recomendarProduto() {
         return "recomendacao-produto";
     }
-    @GetMapping("/cliente")
+    @GetMapping("/recomendacao-cliente")
     public String recomendarCliente() {
         return "recomendacao-cliente";
     }

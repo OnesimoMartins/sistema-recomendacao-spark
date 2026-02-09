@@ -25,6 +25,7 @@ public class UploadController {
     public String upload(
             @RequestParam("file") MultipartFile file, Model model) {
         pipelineService.run(file);
+
         model.addAttribute("message", "Processamento concluído com sucesso!");
         return "upload";
     }

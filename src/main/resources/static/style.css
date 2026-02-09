@@ -1,0 +1,136 @@
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: #f4f6f8;
+    margin: 0;
+    padding: 0;
+}
+
+.container {
+    max-width: 500px;
+    margin: 80px auto;
+    background: #ffffff;
+    padding: 30px;
+    border-radius: 8px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    text-align: center;
+}
+
+h2 {
+    margin-bottom: 25px;
+    color: #333;
+}
+
+form {
+    margin-bottom: 20px;
+}
+
+input[type="file"] {
+    display: block;
+    margin: 0 auto 15px;
+}
+
+button {
+    background-color: #4CAF50;
+    color: white;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 15px;
+}
+
+button:hover {
+    background-color: #45a049;
+}
+
+p {
+    margin-top: 15px;
+    color: #2c7be5;
+    font-weight: bold;
+}
+
+.links {
+    margin-top: 25px;
+}
+
+.links a {
+    display: block;
+    text-decoration: none;
+    background: #2c7be5;
+    color: white;
+    padding: 12px;
+    border-radius: 5px;
+    margin-bottom: 10px;
+    transition: background 0.2s;
+}
+
+.links a:hover {
+    background: #1a5fb4;
+}
+
+/* Subtítulo com produto selecionado */
+h3 {
+    margin-top: 25px;
+    margin-bottom: 15px;
+    color: #444;
+    font-weight: normal;
+}
+
+/* Lista de recomendações */
+ul {
+    list-style: none;
+    padding: 0;
+    margin-top: 15px;
+}
+
+li {
+    background: #f1f3f5;
+    padding: 12px;
+    margin-bottom: 10px;
+    border-radius: 5px;
+    text-align: left;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+/* Nome do produto */
+li span:first-child {
+    font-weight: bold;
+    color: #333;
+}
+
+/* Confiança */
+li span:last-child {
+    color: #2c7be5;
+    font-weight: bold;
+}
+
+/* Inputs (text, number, file) */
+input[type="text"],
+input[type="number"],
+input[type="file"] {
+    width: 100%;
+    padding: 10px 12px;
+    margin-bottom: 15px;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+    font-size: 14px;
+    background-color: #fff;
+}
+
+/* Foco no input */
+input[type="text"]:focus,
+input[type="number"]:focus,
+input[type="file"]:focus {
+    outline: none;
+    border-color: #2c7be5;
+    box-shadow: 0 0 0 2px rgba(44, 123, 229, 0.15);
+}
+
+/* Ajuste específico para file (alguns browsers) */
+input[type="file"] {
+    padding: 6px;
+    cursor: pointer;
+}

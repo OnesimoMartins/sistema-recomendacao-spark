@@ -1,19 +1,30 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <title>Upload de Dados</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
 </head>
+
 <body>
 
-<h2>Upload do Dataset</h2>
+<div class="container">
 
-<form method="post" enctype="multipart/form-data" action="/upload">
-    <input type="file" name="file" required />
-    <button type="submit">Enviar</button>
-</form>
+    <h2>Upload do Dataset</h2>
 
-<p th:text="${message}"></p>
+    <form method="post" enctype="multipart/form-data" action="/upload">
+        <input type="file" name="file" required />
+        <button type="submit">Enviar</button>
+    </form>
+
+    <p th:text="${message}"></p>
+
+    <div class="links" th:if="${not #strings.isEmpty(message)}">
+        <a href="/recomendacao-cliente">Recomendar produtos a cliente</a>
+        <a href="/recomendacao-produto">Recomendar produtos com base em outros produtos</a>
+    </div>
+
+</div>
 
 </body>
 </html>
