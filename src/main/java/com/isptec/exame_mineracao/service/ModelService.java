@@ -73,7 +73,7 @@ public class ModelService {
 
     private void generateCustomerClusters(Dataset<Row> data) {
 
-        // 1️⃣ Converter InvoiceDate para Timestamp
+        // Converter InvoiceDate para Timestamp
         Dataset<Row> cleanData = data
                 .withColumn("InvoiceDateTS",
                         to_timestamp(col("InvoiceDate"), "M/d/yyyy H:mm"))
@@ -94,20 +94,17 @@ public class ModelService {
                 .withColumn("Recency", datediff(current_timestamp(), col("LastPurchase")))
                 .na().drop(); // remove nulls
 
-        // 3️⃣ Garantir que todas as colunas são do tipo Double
         Dataset<Row> rfmDouble = rfm
                 .withColumn("Recency", col("Recency").cast("double"))
                 .withColumn("Frequency", col("Frequency").cast("double"))
                 .withColumn("Monetary", col("Monetary").cast("double"));
 
-        // 4️⃣ Montar vetor de features
         VectorAssembler assembler = new VectorAssembler()
                 .setInputCols(new String[]{"Recency", "Frequency", "Monetary"})
                 .setOutputCol("features");
 
         var features = assembler.transform(rfmDouble);
 
-        // 5️⃣ Aplicar KMeans
         var kmeans = new KMeans()
                 .setK(4)
                 .setSeed(1L)
@@ -116,7 +113,6 @@ public class ModelService {
 
         var model = kmeans.fit(features);
 
-        // 6️⃣ Salvar clusters no atributo
         customerClusters = model.transform(features);
         customerClusters.cache();
 
