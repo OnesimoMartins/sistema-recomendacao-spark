@@ -17,16 +17,19 @@ public class RecomendationController {
 
     private final RecomendationService recomendationService;
 
-    @GetMapping("/recomendacao-produto")
+    private final String RECOMENDACAO_PRODUTO= "recomendacao-produto";
+    private final String RECOMENDACAO_CLIENTE= "recomendacao-cliente";
+
+    @GetMapping("/"+RECOMENDACAO_PRODUTO)
     public String recomendarProduto() {
-        return "recomendacao-produto";
+        return RECOMENDACAO_PRODUTO;
     }
-    @GetMapping("/recomendacao-cliente")
+    @GetMapping("/"+RECOMENDACAO_CLIENTE)
     public String recomendarCliente() {
-        return "recomendacao-cliente";
+        return RECOMENDACAO_CLIENTE;
     }
 
-    @PostMapping("/produto")
+    @PostMapping("/"+RECOMENDACAO_PRODUTO)
     public String recomendarProdutoResultado(@RequestParam String produto,
                                              Model model) {
         produto = produto.trim().toUpperCase();
@@ -41,7 +44,7 @@ public class RecomendationController {
         return recomendarProduto();
     }
 
-    @PostMapping("/cliente")
+    @PostMapping("/"+RECOMENDACAO_CLIENTE)
     public String recomendarClienteResultado(
             @RequestParam Integer customerId,Model model) {
 
